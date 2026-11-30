@@ -6,6 +6,12 @@ import { baseUrl } from '../shared/baseUrl';
 import { SwipeListView } from 'react-native-swipe-list-view';
 import * as Animatable from 'react-native-animatable';
 
+const getImageUrl = (image) => {
+  if (!image) return '';
+  if (image.startsWith('http://') || image.startsWith('https://')) return image;
+  return baseUrl + (image.startsWith('/') ? image : '/' + image);
+};
+
 // redux
 import { connect } from 'react-redux';
 const mapStateToProps = (state) => {
@@ -45,7 +51,7 @@ class Favorites extends Component {
     return (
       <ListItem key={index} onPress={() => navigate('Dishdetail', { dishId: item.id })}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <Avatar source={{ uri: baseUrl + item.image }} />
+          <Avatar source={{ uri: getImageUrl(item.image) }} />
           <ListItem.Content style={{ marginLeft: 10 }}>
             <ListItem.Title>{item.name}</ListItem.Title>
             <ListItem.Subtitle>{item.description}</ListItem.Subtitle>
