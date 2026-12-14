@@ -1,8 +1,9 @@
 import React, { Component, PureComponent } from 'react';
-import { View, Text, ImageBackground, FlatList, Modal, Button, StyleSheet, PanResponder, Alert } from 'react-native';
+import { View, Text, ImageBackground, FlatList, Modal, Button, StyleSheet, PanResponder, Alert, Dimensions, Image } from 'react-native';
 import { Card, Icon, Rating, Input } from 'react-native-elements';
 import { ScrollView } from 'react-native-virtualized-view';
 import * as Animatable from 'react-native-animatable';
+import { Carousel } from 'react-native-reanimated-carousel';
 
 // import { DISHES } from '../shared/dishes';
 // import { COMMENTS } from '../shared/comments';
@@ -23,6 +24,48 @@ export const recognizeComment = ({ moveX, moveY, dx, dy }) => {
   if (dx > 200) return true; // left to right
   return false;
 };
+
+class RenderSlider extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      width: Dimensions.get('window').width
+    };
+  }
+
+  render() {
+    if (!this.props.dish) {
+      return (<View />);
+    }
+    const images = [
+      getImageUrl(this.props.dish.image),
+      baseUrl + '/images/buffet.png',
+      baseUrl + '/images/logo.png'
+    ];
+    return (
+      <Card onLayout={this.onLayout}>
+        <Carousel
+          data={images}
+          style={{ width: this.state.width - 30, height: 200 }}
+          autoplay={true}
+          autoplayInterval={1000}
+          loop={true}
+          renderItem={({ item }) => this.renderImageItem(item)}
+        />
+      </Card>
+    );
+  }
+
+  onLayout = (evt) => {
+    this.setState({ width: evt.nativeEvent.layout.width });
+  };
+
+  renderImageItem(item) {
+    return (
+      <Image source={{ uri: item }} style={{ width: '100%', height: '100%' }} resizeMode='stretch' />
+    );
+  }
+}
 
 class RenderDish extends Component {
   recognizeDrag = recognizeDrag;
@@ -60,7 +103,7 @@ class RenderDish extends Component {
     if (dish != null) {
       return (
         <Card {...panResponder.panHandlers}>
-          <ImageBackground
+          {/* <ImageBackground
             source={{ uri: getImageUrl(dish.image) }}
             resizeMode="cover"
             style={{
@@ -74,7 +117,9 @@ class RenderDish extends Component {
             <Card.FeaturedTitle style={{ fontWeight: 'bold', textShadowColor: 'rgba(0, 0, 0, 0.75)', textShadowOffset: { width: -1, height: 1 }, textShadowRadius: 8 }}>
               {dish.name}
             </Card.FeaturedTitle>
-          </ImageBackground>
+          </ImageBackground> */}
+          <Card.Title>{dish.name}</Card.Title>
+          <Card.Divider style={{ height: 1 }} />
 
           <Text style={{ margin: 10 }}>
             {dish.description}
@@ -308,6 +353,10 @@ class Dishdetail extends Component {
     return (
       <View style={{ flex: 1 }}>
         <ScrollView>
+          <Animatable.View animation='flipInY' duration={2000} delay={1000}>
+            <RenderSlider dish={dish} />
+          </Animatable.View>
+
           <Animatable.View animation='fadeInDown' duration={2000} delay={1000}>
             <RenderDish
               dish={dish}
