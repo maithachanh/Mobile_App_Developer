@@ -25,7 +25,20 @@
       "expo-font",
       "expo-status-bar",
       "@react-native-community/datetimepicker",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "The app accesses your photos to let you select a profile image.",
+          "cameraPermission": "The app accesses your camera to let you take a profile photo."
+        }
+      ],
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "The app needs to access your calendar to add table reservations."
+        }
+      ]
     ]
   }
 }
